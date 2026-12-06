@@ -150,6 +150,7 @@ KinPing/
 │   ├── res/                    # Icon and resources
 │   └── AndroidManifest.xml
 ├── design/                     # Clickable HTML preview of the design
+│   └── icons/render.html       # Draws the app icon and its launcher layers
 └── docs/                       # Icon and screenshots for this README
 ```
 

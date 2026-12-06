@@ -48,7 +48,7 @@ class RingActivity : Activity() {
         // App icon, how it is ringing, and a blinking dot
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         top.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_launcher_art)
+            setImageResource(R.drawable.app_icon)
             scaleType = ImageView.ScaleType.CENTER_CROP
             clipToOutline = true
             outlineProvider = object : ViewOutlineProvider() {

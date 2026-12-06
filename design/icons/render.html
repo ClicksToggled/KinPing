@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KinPing icon renderer</title>
+<!--
+  Renders the "Sky and hills" glass bubble icon.
+  Open with a hash:  render.html#bg-432  render.html#fg-432  render.html#tile-512  render.html#preview
+    bg   = adaptive-icon background layer (sky + hills), full bleed
+    fg   = adaptive-icon foreground layer (orb + glass bubble), transparent
+    tile = the whole icon as a rounded square, transparent corners
+  Adaptive layers are 108dp; the 512-unit artwork sits in the middle 72dp, so a layer is 768 units wide.
+-->
+<style>
+  html, body { margin: 0; background: transparent; }
+  svg { display: block; }
+  .preview { display: flex; gap: 28px; padding: 28px; background: linear-gradient(180deg,#CDE7F6,#F2F8F6); font-family: "Segoe UI", sans-serif; align-items: flex-end; }
+  .preview figure { margin: 0; text-align: center; color: #4A5B6A; font-size: 13px; }
+  .stack { position: relative; }
+  .stack svg { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<script>
+const BUBBLE = "M150,112 H362 A62,62 0 0 1 424,174 V292 A62,62 0 0 1 362,354 H360 V402 Q360,420 344,410 L268,354 H150 A62,62 0 0 1 88,292 V174 A62,62 0 0 1 150,112 Z";
+
+function defs(id) {
+  return `<defs>
+    <linearGradient id="sky${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="512"><stop offset="0" stop-color="#BFE0F3"/><stop offset=".55" stop-color="#DDEFF9"/><stop offset="1" stop-color="#F2F8F6"/></linearGradient>
+    <linearGradient id="orb${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE07A"/><stop offset="1" stop-color="#2E9E4F"/></linearGradient>
+    <linearGradient id="tint${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E8F6EF"/></linearGradient>
+    <linearGradient id="edge${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
+    <clipPath id="clip${id}"><path d="${BUBBLE}"/></clipPath>
+    <filter id="blur${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="soft${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="dsh${id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F1E2C" flood-opacity=".14"/></filter>
+  </defs>`;
+}
+
+// Sky and hills, drawn wide enough to fill a full adaptive layer (x and y from -128 to 640)
+function background(id) {
+  return `<rect x="-128" y="-128" width="768" height="768" fill="url(#sky${id})"/>
+    <ellipse cx="70" cy="120" rx="120" ry="34" fill="#fff" opacity=".55"/>
+    <path d="M-128,420 C-20,395 60,380 150,398 C260,420 320,388 420,378 C500,370 580,382 640,392 V640 H-128Z" fill="#B9E3A6" opacity=".85"/>
+    <path d="M-128,470 C0,440 150,452 300,462 C420,470 520,438 640,425 V640 H-128Z" fill="#5FAE5A" opacity=".8"/>`;
+}
+
+function foreground(id) {
+  return `<path d="${BUBBLE}" transform="translate(0 18)" fill="#0F1E2C" opacity=".09" filter="url(#soft${id})"/>
+    <circle cx="372" cy="152" r="74" fill="url(#orb${id})"/>
+    <g clip-path="url(#clip${id})">
+      <rect x="-128" y="-128" width="768" height="768" fill="url(#tint${id})" opacity=".92"/>
+      <circle cx="372" cy="152" r="84" fill="url(#orb${id})" filter="url(#blur${id})" opacity=".9"/>
+      <circle cx="150" cy="300" r="90" fill="#4CBF6A" filter="url(#blur${id})" opacity=".16"/>
+      <rect x="-128" y="-128" width="768" height="768" fill="#fff" opacity=".28"/>
+    </g>
+    <path d="${BUBBLE}" fill="none" stroke="url(#edge${id})" stroke-width="3"/>
+    ${[176, 256, 336].map(x => `<circle cx="${x}" cy="233" r="22" fill="#fff" fill-opacity=".6" stroke="#fff" stroke-opacity=".95" stroke-width="2" filter="url(#dsh${id})"/>`).join("")}`;
+}
+
+function layer(kind, px, id = kind) {
+  // In the adaptive layer the bubble is scaled down a touch so the orb stays inside a circle mask
+  const fgLayer = `<g transform="translate(256 256) scale(.88) translate(-256 -248)">${foreground(id)}</g>`;
+  const inner = kind === "bg" ? background(id) : kind === "fg" ? fgLayer : background(id) + foreground(id);
+  if (kind === "tile") {
+    const r = 512 * 0.22;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 512 512">${defs(id)}
+      <clipPath id="tileclip${id}"><rect width="512" height="512" rx="${r}"/></clipPath>
+      <g clip-path="url(#tileclip${id})">${inner}</g></svg>`;
+  }
+  // 768-unit layer with the artwork in the middle 512
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="-128 -128 768 768">${defs(id)}${inner}</svg>`;
+}
+
+const [mode, size] = (location.hash.slice(1) || "preview").split("-");
+if (mode === "preview") {
+  // How launchers will crop it: circle, squircle and rounded square masks over both layers
+  const masks = { Circle: "50%", Squircle: "34%", "Rounded square": "18%" };
+  let html = '<div class="preview">';
+  for (const [name, rad] of Object.entries(masks)) {
+    html += `<figure><div class="stack" style="width:160px;height:160px;border-radius:${rad};overflow:hidden;box-shadow:0 10px 24px rgba(15,30,44,.18)">
+      <div style="position:absolute;left:-40px;top:-40px;width:240px;height:240px">${layer("bg", 240, "b" + name.length)}</div>
+      <div style="position:absolute;left:-40px;top:-40px;width:240px;height:240px">${layer("fg", 240, "f" + name.length)}</div>
+      </div><figcaption style="margin-top:10px">${name}</figcaption></figure>`;
+  }
+  html += `<figure>${layer("tile", 160, "t")}<figcaption style="margin-top:10px">README tile</figcaption></figure>`;
+  html += `<figure><div style="display:flex;gap:14px">${[48, 36].map(s => `<div style="width:${s}px;height:${s}px;border-radius:50%;overflow:hidden;position:relative">
+      <div style="position:absolute;left:${-s/4}px;top:${-s/4}px">${layer("bg", s*1.5, "sb" + s)}</div>
+      <div style="position:absolute;left:${-s/4}px;top:${-s/4}px">${layer("fg", s*1.5, "sf" + s)}</div></div>`).join("")}</div>
+      <figcaption style="margin-top:10px">Launcher sizes</figcaption></figure></div>`;
+  document.body.innerHTML = html;
+} else {
+  document.body.innerHTML = layer(mode, +size || 432);
+}
+</script>
+</body>
+</html>
