@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KinPing – UI preview v3</title>
+<link rel="icon" href="icons/kinping-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /*
+    KinPing v3 – "sky and glass"
+    Pale sky ground with soft clouds and green hills, frosted white glass cards,
+    one cyan gradient for the main action, round icon buttons, navy ink.
+  */
+  :root {
+    --sky-1: #CDE7F6; --sky-2: #E4F2FA; --sky-3: #F2F8F6;
+    --ink: #0F1E2C; --ink-2: #4A5B6A; --muted: #8796A3;
+    --glass: rgba(255, 255, 255, .58);
+    --glass-strong: rgba(255, 255, 255, .78);
+    --glass-line: rgba(255, 255, 255, .9);
+    --shadow: 0 10px 30px rgba(62, 112, 150, .14);
+    --cyan-1: #6ADBF7; --cyan-2: #25B2E6; --cyan-ink: #0B6F95;
+    --cyan-glow: 0 8px 22px rgba(37, 178, 230, .38);
+    --green: #22C55E; --red: #F0393B; --amber: #E59E0B;
+    --r-s: 14px; --r-m: 20px; --r-l: 28px;
+    --font: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: var(--font); color: var(--ink);
+    background: radial-gradient(1200px 700px at 50% 0%, #EAF7FB, #D5ECF4 60%, #CFE6EF);
+    display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; align-items: flex-start;
+    padding: 36px 16px 48px; min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .label { color: #4F6878; font-size: 13px; font-weight: 600; }
+
+  /* ---------- Phone + sky ---------- */
+  .phone {
+    width: 390px; height: 844px; border-radius: 52px; border: 9px solid #FFFFFF;
+    overflow: hidden; position: relative; isolation: isolate;
+    background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 38%, var(--sky-3) 70%, #EAF4EA 100%);
+    box-shadow: 0 30px 70px rgba(40, 90, 120, .22), 0 0 0 1px rgba(150, 190, 210, .35);
+  }
+  .phone::before { /* soft clouds */
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(180px 70px at 18% 9%, rgba(255,255,255,.85), transparent 70%),
+      radial-gradient(220px 80px at 80% 14%, rgba(255,255,255,.7), transparent 70%),
+      radial-gradient(160px 60px at 60% 30%, rgba(255,255,255,.45), transparent 70%);
+  }
+  .hills { position: absolute; left: 0; right: 0; bottom: 0; height: 240px; z-index: -1; pointer-events: none;
+    background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 230" preserveAspectRatio="none"%3E%3Cdefs%3E%3ClinearGradient id="a" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%23CFE6C2"/%3E%3Cstop offset="1" stop-color="%23A9D298"/%3E%3C/linearGradient%3E%3ClinearGradient id="b" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%23A6D189"/%3E%3Cstop offset="1" stop-color="%2374B35B"/%3E%3C/linearGradient%3E%3ClinearGradient id="c" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%2382BB64"/%3E%3Cstop offset="1" stop-color="%234F9140"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M0 100C60 72 120 88 190 78S320 52 390 82V230H0Z" fill="url%28%23a%29" opacity=".75"/%3E%3Cpath d="M0 145C70 115 140 136 210 120S330 104 390 130V230H0Z" fill="url%28%23b%29"/%3E%3Cpath d="M0 188C80 162 160 182 240 168S350 160 390 176V230H0Z" fill="url%28%23c%29"/%3E%3C/svg%3E') bottom / 100% 100% no-repeat; }
+  .hills::before { /* blend the top of the hills into the sky so there is no hard line */
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 90px;
+    background: linear-gradient(180deg, var(--sky-3), rgba(242, 248, 246, 0)); }
+  .statusbar { height: 46px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0; font-size: 15px; font-weight: 600; }
+  .statusbar .sig { display: flex; gap: 5px; align-items: center; }
+  .homebar { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; border-radius: 5px; background: #0F1E2C; transform: translateX(-50%); opacity: .85; z-index: 5; }
+  .screen { position: absolute; top: 46px; bottom: 0; left: 0; right: 0; overflow-y: auto; padding: 10px 20px 64px; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* ---------- Glass parts ---------- */
+  .glass {
+    background: var(--glass); border: 1px solid var(--glass-line);
+    backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    box-shadow: var(--shadow);
+  }
+  .round { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; border: 1px solid var(--glass-line);
+    background: var(--glass-strong); box-shadow: 0 6px 18px rgba(62,112,150,.14); transition: transform .15s var(--ease); }
+  .round:hover { transform: translateY(-1px); } .round:active { transform: scale(.94); }
+  .pill { height: 46px; padding: 0 22px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 600; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .15s var(--ease), box-shadow .15s; }
+  .pill svg.i { width: 18px; height: 18px; }
+  .pill:hover { transform: translateY(-1px); } .pill:active { transform: scale(.96); }
+  .pill.cyan { background: linear-gradient(180deg, var(--cyan-1), var(--cyan-2)); color: #06384D; box-shadow: var(--cyan-glow); }
+  .pill.cyan:hover { box-shadow: 0 10px 26px rgba(37,178,230,.5); }
+  .pill.ghost { background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: 0 6px 16px rgba(62,112,150,.12); }
+
+  /* ---------- Home ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 22px; }
+  .me { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+  .me-av { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(160deg, #3FA9D6, #1C6F9B); box-shadow: 0 6px 16px rgba(28,111,155,.3); border: 2px solid #fff; }
+  .me small { display: block; font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
+  .me b { font-size: 18px; font-weight: 700; }
+  .hello { font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; margin-bottom: 22px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  .hello span { color: var(--muted); font-weight: 700; }
+  .bubble { width: 76px; height: 66px; flex: none; }
+
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; margin-bottom: 26px; }
+  .tile { position: relative; overflow: hidden; border-radius: var(--r-l); padding: 16px; cursor: pointer; transition: transform .2s var(--ease); }
+  .tile:hover { transform: translateY(-2px); }
+  .tile:hover::after { transform: rotate(20deg); }
+  .tile::after { /* soft blue burst in the corner */
+    content: ""; position: absolute; right: -28px; top: -30px; width: 92px; height: 92px; z-index: -1;
+    background: linear-gradient(200deg, rgba(110, 205, 245, .85), rgba(170, 228, 250, .35));
+    clip-path: polygon(100.0% 50.0%, 82.8% 58.8%, 93.3% 75.0%, 74.0% 74.0%, 75.0% 93.3%, 58.8% 82.8%, 50.0% 100.0%, 41.2% 82.8%, 25.0% 93.3%, 26.0% 74.0%, 6.7% 75.0%, 17.2% 58.8%, 0.0% 50.0%, 17.2% 41.2%, 6.7% 25.0%, 26.0% 26.0%, 25.0% 6.7%, 41.2% 17.2%, 50.0% 0.0%, 58.8% 17.2%, 75.0% 6.7%, 74.0% 26.0%, 93.3% 25.0%, 82.8% 41.2%); transition: transform .6s var(--ease);
+  }
+  .tile .round { width: 46px; height: 46px; background: #fff; }
+  .tile.big { grid-row: span 2; display: flex; flex-direction: column; }
+  .tile.big h3 { font-size: 17px; font-weight: 700; margin-top: auto; line-height: 1.25; }
+  .tile.big p { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; margin: 4px 0 14px; }
+  .tile.big .pill { height: 40px; font-size: 14px; padding: 0 16px; }
+  .tile.small { height: 136px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile.small .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; line-height: 1.2; font-weight: 700; font-size: 14.5px; white-space: nowrap; }
+
+  .sec-title { display: flex; justify-content: space-between; align-items: center; font-size: 19px; font-weight: 700; margin: 0 2px 12px; }
+  .sec-title small { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+  .row-card { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 12px; border-radius: 999px; margin-bottom: 10px; cursor: pointer;
+    transition: transform .18s var(--ease), background-color .18s; width: 100%; border: 1px solid var(--glass-line); text-align: left; }
+  .row-card:hover { transform: translateY(-2px); background: var(--glass-strong); }
+  .row-card:active { transform: scale(.985); }
+  .av { width: 52px; height: 52px; border-radius: 50%; flex: none; position: relative; display: grid; place-items: center; color: #fff; border: 2px solid #fff;
+    box-shadow: 0 4px 12px rgba(30, 60, 80, .18); }
+  .av svg.i { width: 22px; height: 22px; }
+  .av .dot { position: absolute; right: -1px; bottom: -1px; width: 15px; height: 15px; border-radius: 50%; background: var(--green); border: 2.5px solid #fff; }
+  .row-card .txt { flex: 1; min-width: 0; }
+  .row-card b { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+  .row-card .sub { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-card .sub.on { color: #0E9F6E; font-weight: 500; }
+  .row-card .meta { width: 40px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; line-height: 1; color: var(--muted); }
+  .badge { min-width: 22px; height: 22px; border-radius: 11px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; padding: 0 6px; }
+  .row-card.off .av { filter: grayscale(.9); opacity: .65; }
+  .row-card.off .av .dot { display: none; }
+  .go { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--cyan-ink); box-shadow: 0 4px 10px rgba(62,112,150,.14); }
+  .go svg.i { width: 17px; height: 17px; }
+
+  .banner { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-m); margin-bottom: 10px; cursor: pointer; transition: transform .15s var(--ease); }
+  .banner:hover { transform: translateY(-1px); }
+  .banner .ic { width: 38px; height: 38px; border-radius: 50%; background: #FFF4D6; color: var(--amber); display: grid; place-items: center; flex: none; }
+  .banner b { display: block; font-size: 14.5px; font-weight: 600; }
+  .banner span { font-size: 13px; color: var(--ink-2); }
+  .banner .go { margin-left: auto; }
+
+  .empty { text-align: center; padding: 34px 22px 30px; border-radius: var(--r-l); }
+  .radar { width: 120px; height: 120px; margin: 0 auto 18px; position: relative; display: grid; place-items: center; }
+  .radar i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--cyan-2); opacity: 0; animation: ripple 3s infinite var(--ease); }
+  .radar i:nth-child(2) { animation-delay: 1s; } .radar i:nth-child(3) { animation-delay: 2s; }
+  .radar .core { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: #06384D;
+    background: linear-gradient(180deg, var(--cyan-1), var(--cyan-2)); box-shadow: var(--cyan-glow); }
+  .empty h3 { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+  .empty p { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+
+  /* ---------- Device screen ---------- */
+  .navbar { display: grid; grid-template-columns: 50px 1fr 50px; align-items: center; padding: 10px 0 20px; }
+  .navbar h2 { text-align: center; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+  .info { border-radius: var(--r-l); padding: 16px; margin-bottom: 14px; }
+  .info .line { display: flex; align-items: center; gap: 12px; }
+  .info .line b { font-size: 17px; font-weight: 700; }
+  .info .line .right { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .stack { display: flex; }
+  .stack .av { width: 38px; height: 38px; margin-right: -12px; }
+  .stack .av svg.i { width: 17px; height: 17px; }
+  .info .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .info .btns .pill { height: 48px; width: 100%; }
+
+  .tabs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; margin-bottom: 14px; }
+  .tab { flex: 1; height: 40px; border-radius: 999px; border: 0; background: transparent; font-weight: 600; font-size: 14px; color: var(--ink-2); cursor: pointer;
+    transition: background-color .15s, color .15s; }
+  .tab:hover { background: rgba(255,255,255,.6); }
+  .tab.on { background: linear-gradient(180deg, var(--cyan-1), var(--cyan-2)); color: #06384D; box-shadow: var(--cyan-glow); }
+
+  .h-big { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 6px 2px 12px; }
+  .calls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .call { position: relative; overflow: hidden; border-radius: var(--r-l); padding: 18px 12px 16px; text-align: center; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; border: 1px solid var(--glass-line); transition: transform .2s var(--ease); }
+  .call:hover { transform: translateY(-2px); }
+  .call:active { transform: scale(.98); }
+  .call.wide { grid-column: span 2; flex-direction: row; text-align: left; gap: 14px; padding: 14px 16px; }
+  .call .ic { width: 54px; height: 54px; border-radius: 18px; background: #fff; display: grid; place-items: center; color: var(--cyan-ink);
+    box-shadow: 0 6px 16px rgba(62,112,150,.16); margin-bottom: 12px; flex: none; }
+  .call.wide .ic { margin: 0; }
+  .call .ic svg.i { width: 26px; height: 26px; }
+  .call b { font-size: 16.5px; font-weight: 700; line-height: 1.25; }
+  .call span { font-size: 13px; color: var(--ink-2); margin-top: 3px; line-height: 1.35; }
+
+  .compose { border-radius: var(--r-l); padding: 14px; }
+  .compose textarea { width: 100%; height: 96px; resize: none; border: 1px solid var(--glass-line); border-radius: var(--r-m); padding: 14px;
+    font: inherit; font-size: 16px; color: var(--ink); background: rgba(255,255,255,.75); outline: none; transition: border-color .15s, box-shadow .15s; }
+  .compose textarea:focus { border-color: var(--cyan-2); box-shadow: 0 0 0 4px rgba(37,178,230,.18); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+  .chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-line); background: rgba(255,255,255,.8); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: transform .15s var(--ease); }
+  .chip:hover { transform: translateY(-1px); } .chip:active { transform: scale(.96); }
+  .compose .pill { width: 100%; height: 52px; font-size: 16px; }
+
+  .fab { position: absolute; right: 22px; bottom: 34px; width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+    background: linear-gradient(180deg, var(--cyan-1), var(--cyan-2)); color: #06384D; box-shadow: 0 12px 28px rgba(37,178,230,.45); z-index: 4;
+    transition: transform .15s var(--ease); }
+  .fab:hover { transform: translateY(-2px); } .fab:active { transform: scale(.94); }
+  .fab svg.i { width: 24px; height: 24px; }
+
+  /* ---------- Incoming call ---------- */
+  .ring { position: absolute; top: 46px; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; padding: 18px 22px 40px; text-align: center; }
+  .ring-top { font-size: 14px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .phone.buzz .caller .face { animation: buzz .12s infinite; }
+  @keyframes buzz { 0%,100% { transform: translateX(0); } 50% { transform: translateX(2px); } }
+  .ring-top .app { width: 22px; height: 22px; border-radius: 6px; display: block; }
+  .ring-top i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: blink 1s infinite; }
+  .caller { position: relative; width: 190px; height: 190px; margin: 30px 0 18px; display: grid; place-items: center; }
+  .caller i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(106,219,247,.55), rgba(37,178,230,.15)); opacity: 0; animation: ripple 2.4s infinite var(--ease); }
+  .caller i:nth-child(2) { animation-delay: .8s; } .caller i:nth-child(3) { animation-delay: 1.6s; }
+  .caller .face { width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 40px; font-weight: 800; position: relative;
+    background: linear-gradient(160deg, #3FA9D6, #1C6F9B); border: 4px solid #fff; box-shadow: 0 10px 26px rgba(28,111,155,.35); }
+  .ring h2 { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+  .ring h2 b { color: var(--ink); }
+  .msg-card { width: 100%; border-radius: var(--r-l); padding: 22px 18px; margin-top: 16px; display: flex; flex-direction: column; align-items: center; }
+  .msg-card .ic { width: 64px; height: 64px; border-radius: 20px; background: #fff; display: grid; place-items: center; color: var(--cyan-ink); box-shadow: 0 8px 18px rgba(62,112,150,.16); margin-bottom: 14px;
+    animation: nudge 1.4s infinite; }
+  .msg-card .ic svg.i { width: 30px; height: 30px; }
+  .msg-card .text { font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .ring-actions { margin-top: auto; width: 100%; display: grid; gap: 12px; }
+  .ring-actions .pill { width: 100%; height: 60px; font-size: 17px; }
+
+  /* ---------- Toast, notification, sheet ---------- */
+  .toast { position: absolute; left: 50%; bottom: 40px; transform: translate(-50%, 12px); padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    max-width: 330px; text-align: center; opacity: 0; transition: opacity .2s, transform .25s var(--ease); pointer-events: none; z-index: 8;
+    background: rgba(15,30,44,.86); color: #fff; backdrop-filter: blur(10px); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .notif { position: absolute; top: 52px; left: 12px; right: 12px; border-radius: 24px; display: flex; gap: 12px; align-items: center; padding: 12px 14px; z-index: 9;
+    transform: translateY(-160%); transition: transform .35s var(--ease); background: var(--glass-strong); }
+  .notif.show { transform: translateY(0); }
+  .notif .ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--green); flex: none; }
+  .notif small { font-size: 12px; color: var(--muted); }
+  .notif b { display: block; font-size: 15px; font-weight: 700; }
+  .notif span { font-size: 14px; color: var(--ink-2); }
+
+  .scrim { position: absolute; inset: 0; background: rgba(30,60,80,.28); display: none; align-items: flex-end; z-index: 10; backdrop-filter: blur(2px); }
+  .scrim.show { display: flex; }
+  .sheet { width: 100%; border-radius: 32px 32px 0 0; padding: 12px 20px 30px; animation: up .3s var(--ease); background: rgba(255,255,255,.9); }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 5px; background: #D3DEE6; margin: 0 auto 18px; }
+  .sheet h3 { font-size: 22px; font-weight: 700; }
+  .sheet p { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+  .sheet input { width: 100%; height: 54px; margin-top: 16px; font: inherit; font-size: 16px; border: 1px solid #DCE7EE; border-radius: 999px; padding: 0 20px; outline: none;
+    background: #F4F9FC; transition: border-color .15s, box-shadow .15s; }
+  .sheet input:focus { border-color: var(--cyan-2); box-shadow: 0 0 0 4px rgba(37,178,230,.18); background: #fff; }
+  .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 18px 4px 8px; }
+  .sheet .field-label + input { margin-top: 0; }
+  .modes { display: grid; gap: 8px; }
+  .mode { display: grid; grid-template-columns: 44px 1fr 28px; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left;
+    padding: 10px 14px 10px 10px; border-radius: 22px; border: 1.5px solid #E2ECF2; background: #F6FAFC; cursor: pointer;
+    transition: transform .15s var(--ease), border-color .15s, background-color .15s; }
+  .mode:hover { transform: translateY(-1px); border-color: #C9E3EF; }
+  .mode:active { transform: scale(.98); }
+  .mode .ic { grid-row: span 2; width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--ink-2);
+    box-shadow: 0 4px 10px rgba(62,112,150,.12); }
+  .mode b { font-size: 15.5px; font-weight: 700; align-self: end; }
+  .mode .sub { font-size: 13px; color: var(--ink-2); align-self: start; }
+  .mode .tick { grid-row: 1 / span 2; grid-column: 3; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #CBD9E2; display: grid; place-items: center; color: transparent; }
+  .mode .tick svg.i { width: 15px; height: 15px; stroke-width: 2.6; }
+  .mode.on { border-color: var(--cyan-2); background: #EAF8FD; }
+  .mode.on .ic { background: linear-gradient(180deg, var(--cyan-1), var(--cyan-2)); color: #06384D; }
+  .mode.on .tick { background: var(--cyan-2); border-color: var(--cyan-2); color: #fff; }
+
+  .mode-chip { display: inline-flex; align-items: center; gap: 6px; line-height: 1; margin-bottom: 4px; font-size: 12.5px; font-weight: 600; color: var(--cyan-ink); }
+  .mode-chip svg.i { width: 15px; height: 15px; display: block; }
+  .mode-chip.silent { color: var(--muted); }
+  .me small.mode-chip { display: flex; }
+
+  .sheet-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 18px; }
+  .sheet-actions .pill { height: 52px; width: 100%; }
+
+  @keyframes ripple { 0% { transform: scale(.55); opacity: .7; } 100% { transform: scale(1.2); opacity: 0; } }
+  @keyframes nudge { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-10deg); } 84% { transform: rotate(10deg); } 92% { transform: rotate(-5deg); } }
+  @keyframes blink { 50% { opacity: .2; } }
+  @keyframes up { from { transform: translateY(40px); opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  .controls { color: #4F6878; font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; max-width: 390px; }
+  .controls label { cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  .controls a { color: var(--cyan-ink); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- Icon set (simple line icons, drawn for KinPing) -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/></symbol>
+  <symbol id="i-dinner" viewBox="0 0 24 24"><path d="M5 3v7a2 2 0 0 0 2 2v9M9 3v7a2 2 0 0 1-2 2M7 3v5"/><path d="M17 21V3c-2.2 1.3-3 4-3 7v3h3"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14.5 21 10 14 3 9.5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 9.6-4.8M18 11v5l1.5 2H8"/><path d="M10 21h4M3 3l18 18"/></symbol>
+  <symbol id="i-vibrate" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8v8M2 10v4M19.5 8v8M22 10v4"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/></symbol>
+</svg>
+
+<!-- ============ 1. HOME ============ -->
+<div class="col">
+  <div class="label">Home</div>
+  <div class="phone" id="homePhone">
+    <div class="hills" aria-hidden="true"></div>
+    <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i" style="width:17px;height:17px"><use href="#i-wifi"/></svg>▮</span></div>
+    <div class="screen">
+      <div class="top">
+        <div class="me" id="me" title="Long-press to toggle demo devices">
+          <div class="me-av"><svg class="i"><use href="#i-phone"/></svg></div>
+          <div><small id="meMode" class="mode-chip"></small><b id="meName" style="display:block"></b></div>
+        </div>
+        <button class="round" id="menuBtn" aria-label="Device settings"><svg class="i"><use href="#i-menu"/></svg></button>
+      </div>
+
+      <h1 class="hello"><div>Hi there, <span>ring</span><br>the family</div>
+        <svg class="bubble" viewBox="0 0 72 62" aria-hidden="true">
+          <defs>
+            <linearGradient id="b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FE0FA"/><stop offset="1" stop-color="#1F9FD6"/></linearGradient>
+            <linearGradient id="b2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D8F4FF"/><stop offset="1" stop-color="#9FDDF5"/></linearGradient>
+          </defs>
+          <circle cx="44" cy="34" r="19" fill="url(#b2)"/>
+          <path d="M30 6a18 18 0 1 1-12.5 31L9 41l3.2-8.6A18 18 0 0 1 30 6z" fill="url(#b1)"/>
+          <path d="M23 18a6 6 0 0 1 12 0v4.5l1.3 1.8H21.7l1.3-1.8z M27.5 27h3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M58 6l3-4M62 12l5-2M64 20h5" stroke="#5BC8EE" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </h1>
+
+      <div id="setup"></div>
+
+      <div class="grid" id="quickGrid">
+        <div class="tile big glass" id="tileAll">
+          <button class="round" aria-label="Ring everyone"><svg class="i"><use href="#i-users"/></svg></button>
+          <h3>Everyone</h3>
+          <p id="allSub">Rings every device in the house at once.</p>
+          <button class="pill cyan" id="ringAllBtn">Ring everyone</button>
+        </div>
+        <div class="tile small glass" id="tileTea">
+          <button class="round" aria-label="Tea for everyone"><svg class="i"><use href="#i-cup"/></svg></button>
+          <div class="row">Tea's ready <svg class="i"><use href="#i-arrow"/></svg></div>
+        </div>
+        <div class="tile small glass" id="tileDinner">
+          <button class="round" aria-label="Dinner for everyone"><svg class="i"><use href="#i-dinner"/></svg></button>
+          <div class="row">Dinner's ready <svg class="i"><use href="#i-arrow"/></svg></div>
+        </div>
+      </div>
+
+      <div class="sec-title">Devices <small id="countLine"></small></div>
+      <div id="list"></div>
+    </div>
+    <div class="homebar"></div>
+    <div class="notif glass" id="notif">
+      <div class="ic"><svg class="i"><use href="#i-check"/></svg></div>
+      <div><small style="display:flex;align-items:center;gap:5px"><img src="icons/kinping-icon.png" alt="" style="width:14px;height:14px;border-radius:4px">KinPing · now</small><b id="notifTitle"></b><span id="notifText"></span></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="scrim" id="scrim"><div class="sheet">
+      <div class="grab"></div>
+      <h3>This device</h3>
+      <label class="field-label" for="nameInput">Name everyone sees</label>
+      <input id="nameInput" placeholder="e.g. Mom's phone">
+      <div class="field-label">When someone rings this device</div>
+      <div class="modes" role="radiogroup" aria-label="Ring mode">
+        <button class="mode" role="radio" data-mode="loud"><span class="ic"><svg class="i"><use href="#i-volume"/></svg></span><b>Sound and vibrate</b><span class="sub">Loud alarm, even on silent</span><span class="tick"><svg class="i"><use href="#i-check"/></svg></span></button>
+        <button class="mode" role="radio" data-mode="vibrate"><span class="ic"><svg class="i"><use href="#i-vibrate"/></svg></span><b>Vibrate only</b><span class="sub">Buzzes, no sound</span><span class="tick"><svg class="i"><use href="#i-check"/></svg></span></button>
+        <button class="mode" role="radio" data-mode="silent"><span class="ic"><svg class="i"><use href="#i-mute"/></svg></span><b>Silent</b><span class="sub">Just a notification</span><span class="tick"><svg class="i"><use href="#i-check"/></svg></span></button>
+      </div>
+      <div class="sheet-actions"><button class="pill ghost" id="nameNo">Cancel</button><button class="pill cyan" id="nameYes">Save</button></div>
+    </div></div>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="cDemo" checked> Demo devices</label>
+    <label><input type="checkbox" id="cBanners"> Setup warnings</label>
+    <label><input type="checkbox" id="cEmpty"> No devices yet</label>
+  </div>
+</div>
+
+<!-- ============ 2. RING A DEVICE ============ -->
+<div class="col">
+  <div class="label">Ring a device</div>
+  <div class="phone">
+    <div class="hills" aria-hidden="true"></div>
+    <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i" style="width:17px;height:17px"><use href="#i-wifi"/></svg>▮</span></div>
+    <div class="screen">
+      <div class="navbar">
+        <button class="round" id="backBtn" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+        <h2 id="dTitle">Dad's Phone</h2>
+        <button class="round" id="closeBtn" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="info glass">
+        <div class="line" id="dLine"></div>
+        <div class="btns">
+          <button class="pill ghost" id="dTest"><svg class="i"><use href="#i-sound"/></svg>Ring now</button>
+          <button class="pill ghost" id="dMsgBtn"><svg class="i"><use href="#i-edit"/></svg>Write</button>
+        </div>
+      </div>
+
+      <div class="tabs glass">
+        <button class="tab on" data-tab="quick">Quick calls</button>
+        <button class="tab" data-tab="custom">Your message</button>
+      </div>
+
+      <div id="paneQuick">
+        <div class="h-big">What's it about?</div>
+        <div class="calls">
+          <div class="call glass" data-call="tea"><div class="ic"><svg class="i"><use href="#i-cup"/></svg></div><b>Tea's ready</b><span>Come and get it</span></div>
+          <div class="call glass" data-call="dinner"><div class="ic"><svg class="i"><use href="#i-dinner"/></svg></div><b>Dinner's ready</b><span>Food on the table</span></div>
+          <div class="call glass wide" data-call="come"><div class="ic"><svg class="i"><use href="#i-wave"/></svg></div><div style="display:flex;flex-direction:column"><b>Come here, please</b><span>When you need them downstairs</span></div></div>
+        </div>
+      </div>
+
+      <div id="paneCustom" hidden>
+        <div class="h-big">Write your own</div>
+        <div class="compose glass">
+          <textarea id="msgInput" placeholder="Type a message…" aria-label="Message"></textarea>
+          <div class="chips">
+            <button class="chip">Bring the washing in</button>
+            <button class="chip">Phone call for you</button>
+            <button class="chip">Time to leave</button>
+          </div>
+          <button class="pill cyan" id="sendMsg"><svg class="i"><use href="#i-send"/></svg>Ring with message</button>
+        </div>
+      </div>
+    </div>
+    <button class="fab" id="fab" aria-label="Write a message"><svg class="i"><use href="#i-chat"/></svg></button>
+    <div class="homebar"></div>
+    <div class="toast" id="toast2"></div>
+  </div>
+  <div class="controls">Tap a device or a tile on Home to open it here.</div>
+</div>
+
+<!-- ============ 3. INCOMING CALL ============ -->
+<div class="col">
+  <div class="label">Incoming call</div>
+  <div class="phone" id="ringPhone">
+    <div class="hills" aria-hidden="true"></div>
+    <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i" style="width:17px;height:17px"><use href="#i-wifi"/></svg>▮</span></div>
+    <div class="ring">
+      <div class="ring-top"><img class="app" src="icons/kinping-icon.png" alt=""><span id="ringMode">KinPing call</span><i></i></div>
+      <div class="caller"><i></i><i></i><i></i><div class="face" id="rFace">M</div></div>
+      <h2><b id="rFrom">Mom's Phone</b> is calling you</h2>
+      <div class="msg-card glass">
+        <div class="ic" id="rIcon"></div>
+        <div class="text" id="rText"></div>
+      </div>
+      <div class="ring-actions">
+        <button class="pill cyan" id="rComing"><svg class="i"><use href="#i-check"/></svg>On my way</button>
+        <button class="pill ghost" id="rStop"><svg class="i"><use href="#i-stop"/></svg>Stop ringing</button>
+      </div>
+    </div>
+    <div class="homebar"></div>
+    <div class="toast" id="toast3"></div>
+  </div>
+  <div class="controls">The last call you send shows up here.</div>
+</div>
+
+<script>
+  const CALLS = {
+    tea:    { icon: "i-cup",    text: "Tea's ready!" },
+    dinner: { icon: "i-dinner", text: "Dinner's ready!" },
+    come:   { icon: "i-wave",   text: "Come here, please!" },
+    custom: { icon: "i-chat" },
+    test:   { icon: "i-bell",   text: "This is how a call sounds" },
+  };
+  const now = Date.now();
+  const demoPeers = [
+    { id: 1, name: "Sam's Tab", kind: "tablet", online: true, color: "linear-gradient(160deg,#4FB7E3,#1F7FB0)", last: "9m" },
+    { id: 2, name: "Dad's Phone", kind: "phone", online: true, color: "linear-gradient(160deg,#5CCB8A,#23885A)", last: "2m", replies: 1 },
+    { id: 3, name: "Living Room Tablet", kind: "tablet", online: true, color: "linear-gradient(160deg,#F4A261,#D9692B)", last: "1h" },
+    { id: 4, name: "Grandpa's Tablet", kind: "tablet", online: false, lastSeen: now - 3 * 3600e3, color: "linear-gradient(160deg,#9AA9B5,#5E6E7B)" },
+  ];
+  let myName = "Mom's Phone";
+  let ringMode = "loud";
+  const MODES = {
+    loud:    { icon: "i-volume",  label: "Sound and vibrate", ring: "Ringing out loud" },
+    vibrate: { icon: "i-vibrate", label: "Vibrate only",      ring: "Vibrating, no sound" },
+    silent:  { icon: "i-mute",    label: "Silent",            ring: "Silent call" },
+  };
+  let draftMode = ringMode;
+  let demo = true;
+  let target = { everyone: false, peer: demoPeers[1] };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const icon = (id, style = "") => `<svg class="i" style="${style}"><use href="#${id}"/></svg>`;
+  const peers = () => (demo && !$("cEmpty").checked ? demoPeers : []);
+  const sorted = () => peers().slice().sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
+  const avatar = (p, dot = true) => `<div class="av" style="background:${p.color}">${icon(p.kind === "phone" ? "i-phone" : "i-tablet")}${dot ? '<span class="dot"></span>' : ""}</div>`;
+
+  function ago(t) {
+    const m = Math.floor((Date.now() - t) / 60000);
+    if (m < 60) return m + " min ago";
+    if (m < 1440) return Math.floor(m / 60) + " h ago";
+    return Math.floor(m / 1440) + " days ago";
+  }
+
+  function toast(s, id = "toast") {
+    const t = $(id); t.textContent = s; t.classList.add("show");
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+  function notify(title, text) {
+    $("notifTitle").textContent = title; $("notifText").textContent = text;
+    $("notif").classList.add("show");
+    clearTimeout(notify._t); notify._t = setTimeout(() => $("notif").classList.remove("show"), 3500);
+  }
+
+  // ---------- Home ----------
+  function renderHome() {
+    $("meName").textContent = myName;
+    $("meMode").className = "mode-chip" + (ringMode === "silent" ? " silent" : "");
+    $("meMode").innerHTML = icon(MODES[ringMode].icon) + MODES[ringMode].label;
+    $("ringMode").textContent = MODES[ringMode].ring;
+    $("ringPhone").classList.toggle("buzz", ringMode !== "silent");
+
+    const setup = $("setup"); setup.innerHTML = "";
+    if ($("cBanners").checked) {
+      [["Calls can't pop up yet", "Turn on notifications"],
+       ["Locked screen stays dark", "Allow full-screen alerts"],
+       ["Battery saver may block calls", "Choose Allow on the next screen"]]
+        .forEach(([t, s]) => setup.insertAdjacentHTML("beforeend",
+          `<div class="banner glass"><div class="ic">${icon("i-alert")}</div><div><b>${t}</b><span>${s}</span></div><div class="go">${icon("i-arrow")}</div></div>`));
+    }
+
+    const list = $("list"); list.innerHTML = "";
+    const ps = sorted();
+    $("quickGrid").style.display = ps.length ? "" : "none";
+    $("countLine").textContent = ps.length ? `${ps.filter(p => p.online).length} of ${ps.length} online` : "";
+    $("allSub").textContent = `Rings all ${ps.length} devices in the house at once.`;
+
+    if (!ps.length) {
+      list.innerHTML = `<div class="empty glass"><div class="radar"><i></i><i></i><i></i><div class="core">${icon("i-wifi")}</div></div>
+        <h3>Looking for your family's devices</h3>
+        <p>Install KinPing on the other phones and tablets, open it once, and join the same Wi-Fi. They show up here by themselves.</p></div>`;
+      return;
+    }
+    for (const p of ps) {
+      const b = document.createElement("button");
+      b.className = "row-card glass" + (p.online ? "" : " off");
+      b.innerHTML = `${avatar(p)}<div class="txt"><b>${esc(p.name)}</b>
+        <div class="sub${p.online ? " on" : ""}">${p.online ? "Online" : "Last seen " + ago(p.lastSeen)}</div></div>
+        <div class="meta">${p.online ? p.last : ""}${p.replies ? `<span class="badge">${p.replies}</span>` : `<span class="go">${icon("i-arrow")}</span>`}</div>`;
+      b.onclick = () => openTarget({ everyone: false, peer: p });
+      list.append(b);
+    }
+  }
+
+  // ---------- Ring a device ----------
+  function openTarget(t) { target = t; renderDevice(); }
+
+  function renderDevice() {
+    const ps = sorted();
+    if (target.everyone) {
+      $("dTitle").textContent = "Everyone";
+      $("dLine").innerHTML = `<div class="stack">${ps.slice(0, 3).map(p => avatar(p, false)).join("")}</div>
+        <b style="margin-left:12px">${ps.length} devices</b><span class="right">${ps.filter(p => p.online).length} online</span>`;
+    } else {
+      const p = target.peer;
+      $("dTitle").textContent = p.name;
+      $("dLine").innerHTML = `${avatar(p)}<div><b>${p.online ? "Online now" : "Asleep or away"}</b>
+        <div style="font-size:13px;color:var(--ink-2);margin-top:2px">${p.online ? "On the home Wi-Fi" : "Last seen " + ago(p.lastSeen) + " · will still try"}</div></div>`;
+    }
+  }
+
+  function setTab(name) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === name));
+    $("paneQuick").hidden = name !== "quick";
+    $("paneCustom").hidden = name !== "custom";
+    if (name === "custom") $("msgInput").focus();
+  }
+
+  // ---------- Sending + incoming ----------
+  function showCall(from, kind, text) {
+    $("rFrom").textContent = from;
+    $("rFace").textContent = from.trim()[0].toUpperCase();
+    $("rIcon").innerHTML = icon(CALLS[kind].icon);
+    $("rText").textContent = text || CALLS[kind].text;
+  }
+
+  function ring(targets, kind, text, toastId) {
+    if (!targets.length) return;
+    toast(`Ringing ${targets.length > 1 ? "everyone" : targets[0].name}…`, toastId);
+    showCall(myName, kind, text);
+    const failed = targets.filter(p => !p.online).map(p => p.name);
+    setTimeout(() => toast(failed.length ? `Couldn't reach ${failed.join(", ")}` : "It's ringing", toastId), 800);
+    const answered = targets.filter(p => p.online);
+    if (answered.length) setTimeout(() => notify(answered[0].name, "On my way"), 3500);
+  }
+  const currentTargets = () => target.everyone ? sorted() : [target.peer];
+
+  // ---------- Wiring ----------
+  $("tileAll").onclick = e => { if (e.target.closest("#ringAllBtn")) return; openTarget({ everyone: true }); };
+  $("ringAllBtn").onclick = () => ring(sorted(), "come");
+  $("tileTea").onclick = () => ring(sorted(), "tea");
+  $("tileDinner").onclick = () => ring(sorted(), "dinner");
+
+  document.querySelectorAll(".call").forEach(c => c.onclick = () => ring(currentTargets(), c.dataset.call, null, "toast2"));
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => setTab(t.dataset.tab));
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("msgInput").value = c.textContent; $("msgInput").focus(); });
+  $("sendMsg").onclick = () => {
+    const t = $("msgInput").value.trim();
+    if (!t) { toast("Type a message first", "toast2"); return; }
+    ring(currentTargets(), "custom", t, "toast2"); $("msgInput").value = "";
+  };
+  $("fab").onclick = $("dMsgBtn").onclick = () => setTab("custom");
+  $("dTest").onclick = () => ring(currentTargets(), "come", null, "toast2");
+  $("backBtn").onclick = $("closeBtn").onclick = () => toast("Back to Home", "toast2");
+
+  $("rComing").onclick = () => toast("Sent “On my way”", "toast3");
+  $("rStop").onclick = () => toast("Ringing stopped", "toast3");
+
+  function paintModes() {
+    document.querySelectorAll(".mode").forEach(m => {
+      const on = m.dataset.mode === draftMode;
+      m.classList.toggle("on", on); m.setAttribute("aria-checked", on);
+    });
+  }
+  document.querySelectorAll(".mode").forEach(m => m.onclick = () => { draftMode = m.dataset.mode; paintModes(); });
+  const openRename = () => { $("nameInput").value = myName; draftMode = ringMode; paintModes(); $("scrim").classList.add("show"); };
+  const closeRename = () => $("scrim").classList.remove("show");
+  $("menuBtn").onclick = openRename;
+  $("nameNo").onclick = closeRename;
+  $("scrim").onclick = e => { if (e.target === $("scrim")) closeRename(); };
+  $("nameYes").onclick = () => {
+    const v = $("nameInput").value.trim();
+    if (v) myName = v;
+    const changed = draftMode !== ringMode; ringMode = draftMode;
+    renderHome(); showCall(myName, "dinner"); closeRename();
+    if (changed) toast("Calls here: " + MODES[ringMode].label);
+  };
+  $("nameInput").onkeydown = e => { if (e.key === "Enter") $("nameYes").click(); };
+
+  let press, longPressed = false;
+  $("me").onpointerdown = () => { longPressed = false; press = setTimeout(() => {
+    longPressed = true; demo = !demo; $("cDemo").checked = demo; toast(demo ? "Demo devices on" : "Demo devices off"); renderHome(); renderDevice();
+  }, 600); };
+  $("me").onpointerup = $("me").onpointerleave = () => clearTimeout(press);
+  $("me").onclick = () => { if (!longPressed) openRename(); };
+
+  $("cDemo").onchange = e => { demo = e.target.checked; renderHome(); renderDevice(); };
+  $("cBanners").onchange = renderHome;
+  $("cEmpty").onchange = renderHome;
+
+  showCall(myName, "dinner");
+  renderHome();
+  renderDevice();
+  if (location.hash === "#menu") openRename(); // preview shortcut: index.html#menu opens the settings sheet
+</script>
+</body>
+</html>

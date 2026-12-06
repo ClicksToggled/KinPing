@@ -1,0 +1,19 @@
+# Gradle and build output
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+
+# Android Studio
+.idea/
+*.iml
+captures/
+
+# Built apps are published on the Releases page, not in git
+*.apk
+*.aab
+
+# OS
+.DS_Store
+Thumbs.db
