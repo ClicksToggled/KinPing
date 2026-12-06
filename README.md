@@ -25,7 +25,9 @@ Ring someone upstairs for tea, dinner, or anything you type. Their device rings 
 
 KinPing turns every Android device in your home into a doorbell for the people you live with.
 
-Install it on each phone and tablet, give each one a name like **Mom's Phone** or **Sam's Tab**, and they find each other on the Wi‑Fi by themselves. From any device, tap **Tea**, **Dinner**, **Come here** or type your own message. The other device plays a loud alarm, vibrates and shows a full-screen call, even when it's locked or on silent. They tap **On my way!** and you get a reply.
+Install it on each phone and tablet, give each one a name like **Mom's Phone** or **Sam's Tab**, and they find each other on the Wi‑Fi by themselves. From any device, tap **Tea**, **Dinner**, **Come here** or type your own message. The other device plays a loud alarm, vibrates and shows a full-screen call, even when it's locked or on silent. They tap **On my way** and you get a reply.
+
+Each device also chooses how loudly it rings: **sound and vibrate**, **vibrate only**, or **silent** (just a notification).
 
 No accounts, no servers, no internet. Messages never leave your home network.
 
@@ -41,8 +43,9 @@ No accounts, no servers, no internet. Messages never leave your home network.
 
 - **One-tap calls.** Tea, Dinner and Come here buttons for every device, plus your own typed message.
 - **Ring everyone.** One card rings every device in the house at once.
+- **Ring modes.** Each device picks *Sound and vibrate*, *Vibrate only* or *Silent* from the menu, so a sleeping teenager can still get a quiet nudge.
 - **Rings like an alarm.** Full volume on the alarm channel (even on silent), repeating vibration and a full-screen call over the lock screen. Volume goes back to normal afterwards.
-- **Answer back.** "On my way!" sends a reply notification to the caller. Ringing stops by itself after 60 seconds.
+- **Answer back.** "On my way" sends a reply notification to the caller. Ringing stops by itself after 60 seconds.
 - **Finds devices automatically.** Every device on the Wi‑Fi shows up with an online dot. Devices that are asleep still get tried.
 - **Friendly names.** Rename any device; everyone sees the new name straight away.
 - **Always listening.** Runs quietly in the background and starts again after a restart.
@@ -51,33 +54,24 @@ No accounts, no servers, no internet. Messages never leave your home network.
 
 ## 📱 Screenshots
 
-### The app today (v1.0)
-
 <p align="center">
-  <img src="docs/screenshots/current-home.png" width="260" alt="Home screen with Tea, Dinner, Come here and Message buttons for each device">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/current-incoming.png" width="260" alt="Full-screen incoming call saying Dinner's ready with an On my way button">
-</p>
-
-### The new design (coming next)
-
-The next version moves to a softer "sky and glass" look, and adds a choice of how each device rings.
-
-<p align="center">
-  <img src="docs/screenshots/home.png" width="200" alt="New home screen with Everyone, Tea's ready and Dinner's ready tiles and a device list">
-  <img src="docs/screenshots/device.png" width="200" alt="New ring-a-device screen with quick call cards">
-  <img src="docs/screenshots/incoming.png" width="200" alt="New incoming call screen with pulsing caller avatar">
+  <img src="docs/screenshots/home.png" width="200" alt="Home screen with Everyone, Tea's ready and Dinner's ready tiles and a device list">
+  <img src="docs/screenshots/device.png" width="200" alt="Ring-a-device screen with quick call cards">
+  <img src="docs/screenshots/incoming.png" width="200" alt="Full-screen incoming call saying Dinner's ready with On my way and Stop ringing buttons">
   <img src="docs/screenshots/settings.png" width="200" alt="Device settings with Sound and vibrate, Vibrate only and Silent">
 </p>
 
-Open [`design/index.html`](design/index.html) in a browser to click through the new design with demo devices.
+<p align="center"><sub>Home &nbsp;·&nbsp; Ring a device &nbsp;·&nbsp; Incoming call &nbsp;·&nbsp; Name and ring mode</sub></p>
+
+Want to try it without a second device? **Long-press your name** at the top of the home screen to add demo devices. You can also open [`design/index.html`](design/index.html) in a browser to click through the design.
 
 ## 🚀 Getting started
 
 1. **Install on every device.** Download `KinPing.apk` on each phone and tablet and open it. Allow **Install unknown apps** when Android asks.
 2. **Name each device.** KinPing asks on first open. Pick something everyone will recognise.
 3. **Clear the yellow banners.** Tap each one to allow notifications, full-screen alerts and battery access.
-4. **Ring someone.** Devices on the same Wi‑Fi appear within a few seconds. Tap a button and their device rings.
+4. **Choose how this device rings.** Tap the menu (top right) to pick *Sound and vibrate*, *Vibrate only* or *Silent*.
+5. **Ring someone.** Devices on the same Wi‑Fi appear within a few seconds. Tap a button and their device rings.
 
 > **Tip:** use **Test the alarm on this device** at the bottom of the screen to hear what a call sounds like.
 
@@ -105,22 +99,23 @@ sequenceDiagram
         B-->>N: "hello" broadcast (UDP 47811)
     end
     Note over A,B: Each device keeps a list of the others it has heard
-    A->>B: ring "Dinner's ready!" (TCP 47812)
+    A->>B: ring kind=dinner "Dinner's ready!" (TCP 47812)
     B-->>A: ok
-    Note over B: Alarm sound, vibration, full-screen call
-    B->>A: ack "On my way!" (TCP 47812)
+    Note over B: Rings using its own mode (sound, vibrate or silent)
+    B->>A: ack "On my way" (TCP 47812)
     Note over A: Reply notification
 ```
 
-- **Discovery:** every device broadcasts a small `hello` (its ID and name) on UDP port **47811** every 5 seconds and answers other devices' hellos.
-- **Calls:** a ring is one short JSON message over TCP port **47812**, sent straight to the other device. It replies `ok`, so the caller knows it got through.
+- **Discovery:** every device broadcasts a small `hello` (its ID, name and whether it's a phone or tablet) on UDP port **47811** every 5 seconds and answers other devices' hellos.
+- **Calls:** a ring is one short JSON message over TCP port **47812**, sent straight to the other device, carrying the caller's name, the kind of call (tea, dinner, come, custom) and the text. It replies `ok`, so the caller knows it got through.
 - **Background:** a foreground service keeps the listener alive, and a boot receiver starts it after a restart.
-- **Ringing:** the alarm plays on the alarm audio channel with a repeating vibration, and a full-screen notification opens the call screen.
+- **Ringing:** depends on the receiving device's mode. *Sound and vibrate* plays on the alarm channel at full volume with a repeating vibration and opens the full-screen call; *Vibrate only* skips the sound; *Silent* just posts a notification.
 
 ## 🛠 Troubleshooting
 
 | Problem | Try this |
 |---|---|
+| A device only shows a notification | It's set to **Silent**. Open the menu on that device and pick *Sound and vibrate*. |
 | A device doesn't show up | Check both are on the **same** Wi‑Fi. Guest networks and "AP isolation" stop devices from seeing each other. |
 | "Couldn't reach" message | Open KinPing on that device once. If it was asleep, try again; it retries automatically. |
 | Calls stop after a while | On **Samsung**, add KinPing to *Settings → Battery → Never sleeping apps*. On **Xiaomi**, turn on *Autostart* and set battery to *No restrictions*. |
@@ -148,12 +143,13 @@ KinPing/
 │   │   ├── Core.kt             # Devices, saved settings, networking, demo devices
 │   │   ├── IntercomService.kt  # Background discovery and call listener
 │   │   ├── Alarm.kt            # Alarm sound, vibration, notifications, receivers
-│   │   ├── MainActivity.kt     # Home screen
+│   │   ├── MainActivity.kt     # Home screen and settings sheet
+│   │   ├── DeviceActivity.kt   # Ring one device (or everyone): quick calls and messages
 │   │   ├── RingActivity.kt     # Full-screen incoming call
-│   │   └── Ui.kt               # Colours and view helpers
+│   │   └── Ui.kt               # Sky-and-glass design system: colours, sky, pills, avatars
 │   ├── res/                    # Icon and resources
 │   └── AndroidManifest.xml
-├── design/                     # Clickable preview of the new design
+├── design/                     # Clickable HTML preview of the design
 └── docs/                       # Icon and screenshots for this README
 ```
 
@@ -161,9 +157,9 @@ KinPing/
 
 - [x] Find devices automatically on the Wi‑Fi
 - [x] Quick calls, custom messages and "ring everyone"
-- [x] Alarm-style ringing with "On my way!" replies
-- [ ] New "sky and glass" design
-- [ ] Per-device ring mode: sound and vibrate, vibrate only, or silent
+- [x] Alarm-style ringing with "On my way" replies
+- [x] New "sky and glass" design (v1.1)
+- [x] Per-device ring mode: sound and vibrate, vibrate only, or silent (v1.1)
 - [ ] Custom quick-call buttons
 
 ## 📄 License

@@ -48,9 +48,10 @@ object Alarm {
                 ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kinping:ring")
                 ?.apply { acquire((RING_SECONDS + 5) * 1000L) }
         }
-        Notifs.showCall(app, call)
-        if (player == null && tone == null) startSound(app)
-        startVibration(app)
+        val mode = Store(app).ringMode
+        Notifs.showCall(app, call, fullScreen = mode != RingMode.SILENT)
+        if (mode == RingMode.LOUD && player == null && tone == null) startSound(app)
+        if (mode != RingMode.SILENT) startVibration(app)
 
         Hub.main.removeCallbacks(autoStop)
         Hub.main.postDelayed(autoStop, RING_SECONDS * 1000L)
@@ -169,7 +170,7 @@ object Notifs {
             .setOngoing(true)
             .build()
 
-    fun showCall(ctx: Context, call: Call) {
+    fun showCall(ctx: Context, call: Call, fullScreen: Boolean) {
         val full = PendingIntent.getActivity(
             ctx, 1,
             Intent(ctx, RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
@@ -178,17 +179,17 @@ object Notifs {
         val icon = Icon.createWithResource(ctx, R.drawable.ic_bell)
         val n = Notification.Builder(ctx, CH_CALL)
             .setSmallIcon(R.drawable.ic_bell)
-            .setColor(0xFFE8590C.toInt())
+            .setColor(0xFF25B2E6.toInt())
             .setContentTitle("${call.fromName} is calling you")
             .setContentText(call.text)
             .setStyle(Notification.BigTextStyle().bigText(call.text))
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setFullScreenIntent(full, true)
+            .apply { if (fullScreen) setFullScreenIntent(full, true) }
             .setContentIntent(full)
             .setOngoing(true)
             .setDeleteIntent(ActionReceiver.intent(ctx, ActionReceiver.STOP, null, 4))
-            .addAction(Notification.Action.Builder(icon, "On my way!", ActionReceiver.intent(ctx, ActionReceiver.ACK, call.fromIp, 3)).build())
+            .addAction(Notification.Action.Builder(icon, "On my way", ActionReceiver.intent(ctx, ActionReceiver.ACK, call.fromIp, 3)).build())
             .addAction(Notification.Action.Builder(icon, "Stop", ActionReceiver.intent(ctx, ActionReceiver.STOP, null, 4)).build())
             .build()
         n.flags = n.flags or Notification.FLAG_INSISTENT
@@ -223,7 +224,7 @@ class ActionReceiver : BroadcastReceiver() {
         /** Stops ringing and, for "On my way!", tells the caller. */
         fun answer(ctx: Context, ack: Boolean, ip: String?) {
             Alarm.stop(ctx)
-            if (ack && !ip.isNullOrEmpty()) Net.send(ip, Net.ackMessage(Store(ctx), "On my way! 👍"))
+            if (ack && !ip.isNullOrEmpty()) Net.send(ip, Net.ackMessage(Store(ctx), "On my way"))
         }
     }
 

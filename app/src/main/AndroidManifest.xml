@@ -34,6 +34,11 @@
         </activity>
 
         <activity
+            android:name=".DeviceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".RingActivity"
             android:exported="false"
             android:excludeFromRecents="true"

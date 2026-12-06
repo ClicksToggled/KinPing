@@ -91,7 +91,7 @@ class IntercomService : Service() {
     // ---------- Discovery ----------
 
     private fun helloBytes(ask: Boolean): ByteArray = JSONObject()
-        .put("t", "hello").put("id", store.myId).put("name", store.myName).put("ask", ask)
+        .put("t", "hello").put("id", store.myId).put("name", store.myName).put("kind", store.myKind).put("ask", ask)
         .toString().toByteArray(Charsets.UTF_8)
 
     private fun sayHello() {
@@ -124,7 +124,7 @@ class IntercomService : Service() {
                     val id = j.optString("id")
                     if (id.isEmpty() || id == store.myId) continue
                     val ip = pk.address?.hostAddress ?: continue
-                    seen(id, j.optString("name", "Device"), ip)
+                    seen(id, j.optString("name", "Device"), ip, j.optString("kind", ""))
                     if (j.optBoolean("ask")) replyHello(pk.address)
                 }
             } catch (_: Exception) {
@@ -133,17 +133,18 @@ class IntercomService : Service() {
         }
     }
 
-    private fun seen(id: String, name: String, ip: String) {
+    private fun seen(id: String, name: String, ip: String, kind: String = "") {
         val now = System.currentTimeMillis()
         val p = Hub.peers[id]
         if (p == null) {
-            Hub.peers[id] = Peer(id, name, ip, now)
+            Hub.peers[id] = Peer(id, name, ip, now, kind.ifEmpty { "phone" })
             store.savePeers(Hub.peers.values)
             Hub.changed()
         } else {
-            val changed = p.name != name || p.ip != ip
+            val changed = p.name != name || p.ip != ip || (kind.isNotEmpty() && p.kind != kind)
             val wasOffline = !p.online
             p.name = name; p.ip = ip; p.lastSeen = now
+            if (kind.isNotEmpty()) p.kind = kind
             dirty = true
             if (changed) store.savePeers(Hub.peers.values)
             if (changed || wasOffline) Hub.changed()
@@ -180,10 +181,12 @@ class IntercomService : Service() {
 
                 when (j.optString("t")) {
                     "ring" -> {
-                        val call = Call(fromName, ip, j.optString("text", "Come here, please!"), j.optString("callId"))
+                        val kind = CallKind.of(j.optString("kind", "custom"))
+                        val text = j.optString("text").ifEmpty { kind.title.ifEmpty { "Come here, please!" } }
+                        val call = Call(fromName, ip, text, j.optString("callId"), kind)
                         Hub.main.post { Alarm.start(this, call) }
                     }
-                    "ack" -> Notifs.showReply(this, fromName, j.optString("text", "On my way!"))
+                    "ack" -> Notifs.showReply(this, fromName, j.optString("text", "On my way"))
                 }
                 s.getOutputStream().apply { write("ok\n".toByteArray()); flush() }
             }
